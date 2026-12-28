@@ -14,8 +14,14 @@ ID=com.raviautar.BetterCapture
 TEAM=86FRV94J43
 BUILT=build/$NAME.tgz                             # ignored by git, packed so macOS never sees a second app
 DIR=workspace/.build-bettercapture                # on the Forge, removed at the end
-XCODE="DEVELOPER_DIR=/Applications/Xcode.app xcodebuild -project BetterCapture.xcodeproj -scheme BetterCapture -derivedDataPath ../dd"
+XCODE="DEVELOPER_DIR=/Applications/Xcode.app xcodebuild -project BetterCapture.xcodeproj -scheme BetterCapture -derivedDataPath ../dd -disablePackageRepositoryCache"
 die(){ print -ru2 -- "$*"; exit 1; }
+
+# Leaves nothing on the Forge. The tests also leave settings files and a command-line link behind.
+clean_forge(){
+  ssh $HOST "rm -rf $DIR; cd ~/Library/Preferences && find . -maxdepth 1 \\( -name 'com.sattlerjoshua.BetterCaptureTests.*.plist' -o -name 'com.sattlerjoshua.BetterCapture.debug.plist' \\) -delete
+    case \"\$(readlink ~/.local/bin/bettercapture)\" in *$DIR/*) rm ~/.local/bin/bettercapture ;; esac"
+}
 
 send_source(){
   [[ -z "$(git status --porcelain)" ]] || print "note: uncommitted changes are not in this build"
@@ -95,7 +101,7 @@ install_app(){
 }
 
 # At the top level: in zsh a trap set inside a function runs when that function ends.
-case "${1:-}" in ""|build|test) trap 'ssh $HOST "rm -rf $DIR"' EXIT ;; esac
+case "${1:-}" in ""|build|test) trap clean_forge EXIT ;; esac
 case "${1:-}" in
   "") build; install_app ;;
   build) build ;;
