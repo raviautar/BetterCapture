@@ -23,7 +23,9 @@ git switch main && git pull --ff-only upstream main && git push && git switch ra
 
 ## What differs from the official app
 
-- Bundle id `com.raviautar.BetterCapture`, in `/Applications/BetterCapture Ravi.app`. macOS ties the Screen
+- It is called Capture, in `/Applications/Capture.app`. Recordings keep their old folder and name:
+  `~/Movies/BetterCapture/BetterCapture_YYYY-MM-DD-HH.mm.ss.mov`.
+- Bundle id `com.raviautar.BetterCapture`. macOS ties the Screen
   Recording and Microphone permission to id plus signature, so an own id gives this build its own permission
   and settings, and it never fights with an official copy.
 - The signature's requirement names the team, not the certificate, so a rebuild or a renewed certificate keeps
