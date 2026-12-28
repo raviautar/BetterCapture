@@ -39,7 +39,7 @@ build(){
   sha=$(git rev-parse --short HEAD); count=$(git rev-list --count HEAD)
   send_source
   print "building $version ($sha) on $HOST"
-  ssh $HOST "cd $DIR/src && $XCODE build -configuration Release -destination generic/platform=macOS ARCHS=arm64 CODE_SIGNING_ALLOWED=NO > ../log 2>&1 || { grep -E 'error:|FAILED' ../log; exit 1; }"
+  ssh $HOST "cd $DIR/src && $XCODE build -configuration Release -destination generic/platform=macOS ARCHS=arm64 CODE_SIGNING_ALLOWED=NO ENABLE_CODE_COVERAGE=NO CLANG_COVERAGE_MAPPING=NO > ../log 2>&1 || { grep -E 'error:|FAILED' ../log; exit 1; }"
 
   # An SSH login cannot use the signing key, a one-off launchd job in the desktop session can.
   ssh $HOST "cat > $DIR/sign.sh" <<SIGN
