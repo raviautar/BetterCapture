@@ -50,6 +50,8 @@ final class CameraOverlayCoordinator: NSObject, NSWindowDelegate {
     private let defaults: UserDefaults
     private var controlsPanel: CameraOverlayNSPanel?
     private var cameraPanel: CameraOverlayNSPanel?
+    /// Provides the voice level while the overlay is shown
+    private var audioLevelMonitor: AudioLevelMonitor?
     /// Whether the overlay is shown or about to be, while the camera starts
     private var isActive = false
     /// The frame and mouse location when a resize started
@@ -120,6 +122,9 @@ final class CameraOverlayCoordinator: NSObject, NSWindowDelegate {
         controlsPanel.orderFrontRegardless()
         controlsPanel.addChildWindow(cameraPanel, ordered: .below)
         controlsPanel.delegate = self
+
+        audioLevelMonitor = viewModel.audioLevelMonitor
+        audioLevelMonitor?.beginMonitoringRecordings()
     }
 
     /// Removes the overlay like ``dismiss()``, but brings it back at exactly the same place when
@@ -143,6 +148,8 @@ final class CameraOverlayCoordinator: NSObject, NSWindowDelegate {
         cameraPanel?.orderOut(nil)
         controlsPanel = nil
         cameraPanel = nil
+        audioLevelMonitor?.endMonitoringRecordings()
+        audioLevelMonitor = nil
 
         cameraSession.stop()
     }
